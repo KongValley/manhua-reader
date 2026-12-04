@@ -2,7 +2,7 @@ name: manhua_reader
 description: "漫阅 - 支持 PDF、MOBI、CBZ 与图片相册的本地漫画阅读器"
 publish_to: 'none'
 
-version: 1.9.0+11
+version: 1.10.0+12
 
 environment:
   sdk: ^3.13.5
@@ -19,6 +19,7 @@ dependencies:
   path_provider: ^2.1.6
   pdfrx: ^2.6.5
   lpinyin: 2.0.3
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -31,3 +32,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/app_icon.png
+    - assets/images/github_avatar.jpg

@@ -59,6 +59,7 @@
   - CBZ：使用 ZIP 容器，按中央目录随机读取，图片按文件名自然排序，不整包读入内存；打开时只抽样首页尺寸，其余页面在进入阅读窗口时渐进解析；支持嵌套目录和章节目录。
   - 图片相册：引用原文件夹，可按名称 / 创建时间 / 修改时间升序或降序排列；子文件夹作为章节；文件夹增删图片后下次打开自动生效。
 - **手机 / 平板 / 桌面自适应**：Android 手机与平板已合并为单一安装包，按屏幕宽度自动切换 2–6 列书架、横排英雄卡片、双列列表、居中自适应底部弹窗与阅读器工具栏；同时支持桌面窗口自由缩放。
+- **关于漫阅**：在书架右上角 `更多 → 关于漫阅` 进入独立关于页，展示开发者 GitHub 主页卡片、项目仓库链接（支持外部打开、一键复制与打开失败复制兜底）及当前版本与应用信息，支持 `Esc` / 返回键优先收起提示条。
 - **隐私**：全部本地处理，运行时不联网；导入文件只保存在本机；PDF 密码不会写入书架或导出的备份。选择记住密码后，凭据由设备的安全存储保护。
 
 > 本仓库不包含用户提供的测试漫画 `test/VOL.001.pdf` / `.mobi`（体积大且含版权内容），也不提交本地截图。将样本放回 `test/` 后即可运行对应测试；界面截图可用 `tool/capture_screens.ps1` 在本地生成。
@@ -168,6 +169,7 @@ lib/
 │  └─ mobi/mobi_book.dart     # PalmDB / MOBI / EXTH / HTML 阅读顺序解析
 ├─ screens/
 │  ├─ library_screen.dart     # 书架、搜索筛选、多选、文件夹、导入、备份、统计
+│  ├─ about_screen.dart       # 关于漫阅页面（作者主页、项目仓库、版本信息）
 │  ├─ folder_screen.dart      # 文件夹内书籍、重命名 / 删除文件夹
 │  ├─ series_screen.dart      # 系列合集与卷列表
 │  └─ reader_screen.dart      # 横/纵向、双页、缩放、菜单、跳页
@@ -197,6 +199,7 @@ lib/
    ├─ backup_sheet.dart             # JSON / ZIP 备份与恢复
    ├─ comic_page_image.dart         # 按缩放请求目标分辨率并套用裁边
    ├─ library_deletion_undo.dart    # 删除撤销条
+   ├─ motion_widgets.dart           # 页面过渡路由、入场与按压反馈动效
    ├─ pdf_password_dialog.dart      # 加密 PDF 解锁对话框
    ├─ reader_navigation_sheet.dart  # 目录 / 书签 / 缩略图面板
    └─ slider_ticks.dart             # 进度条上的书签刻度
@@ -226,6 +229,7 @@ test/
 ├─ library_screen_test.dart
 ├─ daily_reading_time_test.dart # 每日阅读时长记录、阅读目标、分书日志与 UI 展示
 ├─ adaptive_layout_test.dart  # 手机 / 平板自适应断点、弹窗约束与响应布局测试
+├─ about_screen_test.dart     # 关于页渲染、外链打开/复制兜底与 Esc/返回交互
 ├─ bugfix_regression_test.dart # 模型容错、串行存储、安全备份恢复与多选生命周期回归
 ├─ encrypted_sample.pdf       # 加密测试样本（密码 manhua123）
 └─ VOL.001.pdf / .mobi        # 本地可选漫画样本（不随仓库提交）
@@ -242,8 +246,9 @@ flutter analyze
 flutter test
 ```
 
-公开仓库不含 `test/VOL.001.*`。缺失样本时，相应测试会自动跳过。本机样本齐全时共 190 项测试。
+公开仓库不含 `test/VOL.001.*`。缺失样本时，相应测试会自动跳过。本机样本齐全时共 192 项测试。
 
+- 关于漫阅页面：展示开发者信息与 GitHub 仓库链接、外链打开与失败自动复制兜底、Esc / 系统返回键优先收起提示条及桌面/移动自适应布局。
 - 年度阅读热力图与自适应布局：全年 / 跨年贡献网格与区间统计、热力格子联动当日书目明细、手机 / 平板断点、宽屏双列列表、英雄卡片横排及居中弹窗约束。
 - 每日阅读时间记录与目标：今日时长进度条、每日目标达成、分书阅读时间日志及统计面板交互。
 - 稳定性与安全回归：MOBI LZ77 解压与 `extraDataFlags`、WebP/BMP/EXIF 尺寸解析、有界 ZIP 解压与 ZIP64 越界保护、损坏条目录容错、串行存储操作、流式备份与路径穿越拦截、多选同步与弹窗生命周期。

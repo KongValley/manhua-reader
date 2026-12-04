@@ -29,9 +29,11 @@ import '../widgets/book_organization_dialog.dart';
 import '../widgets/folder_name_dialog.dart';
 import '../widgets/library_deletion_undo.dart';
 import '../widgets/library_storage_sheet.dart';
+import '../widgets/motion_widgets.dart';
 import '../widgets/pdf_password_dialog.dart';
 import '../widgets/reading_progress_bar.dart';
 import '../widgets/reading_stats_sheet.dart';
+import 'about_screen.dart';
 import 'folder_screen.dart';
 import 'series_screen.dart';
 
@@ -142,6 +144,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   bool _externalScheduled = false;
   bool _externalRunning = false;
   ComicBook? _externalBook;
+  bool _avatarPrecached = false;
 
   LibraryRepository get _repository => widget.repository;
 
@@ -154,6 +157,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
       widget.externalRoutes?.addListener(_scheduleExternalOpen);
       externalOpen.listen(_externalFilesAvailable);
       _externalFilesAvailable();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_avatarPrecached) {
+      _avatarPrecached = true;
+      precacheImage(
+        const AssetImage(AboutScreen.githubAvatarAsset),
+        context,
+        onError: (_, _) {},
+      );
     }
   }
 
@@ -1932,45 +1948,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _showAbout() async {
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            const AppLogo(size: 34),
-            const SizedBox(width: 12),
-            const Text('漫阅'),
-          ],
-        ),
-        content: const SizedBox(
-          width: 360,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('为手机与平板打造的本地漫画阅读器。'),
-              SizedBox(height: 12),
-              Text('· 支持 PDF / MOBI / CBZ 与图片相册'),
-              Text('· 横向翻页 / 纵向滚动，双击可放大'),
-              Text('· 目录、书签（名称/备注）、缩略图导航'),
-              Text('· 双页模式、加密 PDF 解锁'),
-              Text('· 屏幕常亮、亮度滤镜、自动翻页与音量键翻页'),
-              Text('· 搜索筛选、批量管理、系列与标签'),
-              Text('· 文件夹导入与重命名、阅读统计（年度热力图）、备份'),
-              Text('· 自动保存阅读进度、阅读方向与模式'),
-              Text('· 导入的文件只保存在本机'),
-              SizedBox(height: 16),
-              Text('版本 1.9.0'),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('知道了'),
-          ),
-        ],
-      ),
+    await Navigator.of(context).push(
+      buildSmoothPageRoute<void>(builder: (_) => const AboutScreen()),
     );
   }
 
